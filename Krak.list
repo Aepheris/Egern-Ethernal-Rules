@@ -1,0 +1,10 @@
+# NAME: Kraken & Krak
+# UPDATED: 2026-12-07
+# TOTAL: 6
+
+DOMAIN-SUFFIX,kraken.com
+DOMAIN-SUFFIX,krak.app
+DOMAIN-SUFFIX,kraken.zone
+DOMAIN,kraken.zendesk.com
+DOMAIN,o552333.ingest.sentry.io
+DOMAIN,o552333.ingest.us.sentry.io
