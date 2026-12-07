@@ -1,0 +1,6 @@
+#!name=Ethereal DNS Fix
+#!desc=Restore native jsDelivr DNS resolution.
+#!author=Aepheris
+
+[Host]
+cdn.jsdelivr.net = server:https://dns.alidns.com/dns-query,https://doh.pub/dns-query
