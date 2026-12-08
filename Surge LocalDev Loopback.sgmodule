@@ -1,0 +1,12 @@
+#!name=Ethereal · 本地开发回环
+#!desc=让使用 LocalDevVPN 回环的 SideStore 等工具通过 Surge 连接本机开发服务。
+#!author=Aepheris
+#!category=工具
+#!system=ios
+
+[General]
+ipv6-vif = disabled
+tun-included-routes = %INSERT% 10.7.0.1/32
+
+[IP Rewrite]
+10.7.0.1 = reflect
