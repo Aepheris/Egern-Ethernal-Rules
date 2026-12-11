@@ -1,0 +1,75 @@
+name: "LocalDevVPN"
+description: "Route LocalDevVPN tunnel/device IPs, loopback, LAN, and local dev domains DIRECT while bypassing tunnel proxy."
+author: "Custom"
+icon: "network"
+
+bypass_tunnel_proxy:
+  - "localhost"
+  - "*.local"
+  - "127.0.0.0/8"
+  - "10.0.0.0/8"
+  - "172.16.0.0/12"
+  - "192.168.0.0/16"
+
+rules:
+  - domain:
+      match: "localhost"
+      policy: DIRECT
+      name: "LocalDev-Localhost"
+
+  - domain_suffix:
+      match: "local"
+      policy: DIRECT
+      name: "LocalDev-DotLocal"
+
+  - domain_wildcard:
+      match: "*.localhost"
+      policy: DIRECT
+      name: "LocalDev-WildcardLocalhost"
+
+  - ip_cidr:
+      match: "10.7.0.0/16"
+      policy: DIRECT
+      no_resolve: true
+      name: "LocalDevVPN-Tunnel-10.7"
+
+  - ip_cidr:
+      match: "127.0.0.0/8"
+      policy: DIRECT
+      no_resolve: true
+      name: "LocalDev-Loopback-v4"
+
+  - ip_cidr:
+      match: "10.0.0.0/8"
+      policy: DIRECT
+      no_resolve: true
+      name: "LocalDev-Private-10"
+
+  - ip_cidr:
+      match: "172.16.0.0/12"
+      policy: DIRECT
+      no_resolve: true
+      name: "LocalDev-Private-172"
+
+  - ip_cidr:
+      match: "192.168.0.0/16"
+      policy: DIRECT
+      no_resolve: true
+      name: "LocalDev-Private-192"
+
+  - ip_cidr6:
+      match: "::1/128"
+      policy: DIRECT
+      no_resolve: true
+      name: "LocalDev-Loopback-v6"
+
+  - ip_cidr6:
+      match: "fc00::/7"
+      policy: DIRECT
+      no_resolve: true
+      name: "LocalDev-ULA-v6"
+
+  - dest_port:
+      match: "3000,4200,5173,8080,8000-9000"
+      policy: DIRECT
+      name: "LocalDev-Common-Ports"
