@@ -1,4 +1,10 @@
 # App Store
-DOMAIN,amp-api-search-edge.apps.apple.com
-DOMAIN,amp-api-edge.apps.apple.com
-DOMAIN,amp-api.apps.apple.com
+DOMAIN-SUFFIX,apps.apple.com
+DOMAIN-SUFFIX,mzstatic.com
+DOMAIN,itunes.apple.com
+DOMAIN,bag.itunes.apple.com
+DOMAIN,init.itunes.apple.com
+DOMAIN,search.itunes.apple.com
+DOMAIN,mzstorekit.itunes.apple.com
+DOMAIN,iosapps.itunes.apple.com
+DOMAIN,iosapps.itunes.g.aaplimg.com
