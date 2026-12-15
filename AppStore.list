@@ -1,0 +1,10 @@
+# App Store
+DOMAIN-SUFFIX,apps.apple.com,DIRECT
+DOMAIN-SUFFIX,mzstatic.com,DIRECT
+DOMAIN,itunes.apple.com,DIRECT
+DOMAIN,bag.itunes.apple.com,DIRECT
+DOMAIN,init.itunes.apple.com,DIRECT
+DOMAIN,search.itunes.apple.com,DIRECT
+DOMAIN,mzstorekit.itunes.apple.com,DIRECT
+DOMAIN,iosapps.itunes.apple.com,DIRECT
+DOMAIN,iosapps.itunes.g.aaplimg.com,DIRECT
