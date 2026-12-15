@@ -1,5 +1,5 @@
-// Aepheris Toolkit v2.2.0
-// Surge 6 · Manual, read-only panels
+// Aepheris Toolkit v2.2.1
+// Surge 6 · Minimal Network Widgets
 
 (async function () {
   'use strict';
@@ -34,7 +34,6 @@
   function http(url, opts = {}, method = 'get') {
     return new Promise(resolve => {
       let settled = false;
-      const t = Date.now();
       let timer;
 
       const cb = (error, response, data) => {
@@ -49,8 +48,7 @@
             (response.status || response.statusCode) || 0
           ),
           headers: response && response.headers || {},
-          data,
-          ms: Date.now() - t
+          data
         });
       };
 
@@ -119,15 +117,15 @@
     if (n === 0) return '0 B';
 
     const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    const i = Math.min(
-      4,
-      Math.floor(Math.log(n) / Math.log(1024))
+    const i = Math.max(
+      0,
+      Math.min(4, Math.floor(Math.log(n) / Math.log(1024)))
     );
 
-    return (n / 1024 ** Math.max(i, 0))
+    return (n / 1024 ** i)
       .toFixed(i >= 3 ? 1 : 0)
       .replace(/\.0$/, '') +
-      ' ' + units[Math.max(i, 0)];
+      ' ' + units[i];
   }
 
   function dateString(sec) {
@@ -143,7 +141,9 @@
     ].join('-');
   }
 
+  // ========================================
   // DNS Guardian
+  // ========================================
 
   async function dns() {
     const q = 'AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE';
@@ -205,14 +205,20 @@
     );
   }
 
+  // ========================================
   // Wcloud Subscription
+  // ========================================
 
   function parseSub(s) {
+    if (!s) return null;
+
     const fields = {};
 
-    for (const m of s.matchAll(
-      /(?:^|[;,\s])\s*(upload|download|total|expire)\s*=\s*(\d+)/gi
-    )) {
+    const matches = String(s).matchAll(
+      /(?:^|[;,\s])\s*(upload|download|total|expire)\s*=\s*([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/gi
+    );
+
+    for (const m of matches) {
       fields[m[1].toLowerCase()] = Number(m[2]);
     }
 
@@ -220,6 +226,8 @@
       !Number.isFinite(fields.upload) ||
       !Number.isFinite(fields.download) ||
       !Number.isFinite(fields.total) ||
+      fields.upload < 0 ||
+      fields.download < 0 ||
       fields.total <= 0
     ) return null;
 
@@ -231,95 +239,103 @@
   }
 
   async function subOne(url) {
+    url = url.trim();
+
     if (!/^https:\/\//i.test(url)) {
       return {
         ok: false,
-        lines: ['Wcloud · Not configured']
+        title: 'Wcloud',
+        lines: ['Subscription not configured']
       };
     }
 
-    const opts = {
-      timeout: 8,
-      headers: {
-        'User-Agent': 'Surge'
-      },
-      'auto-redirect': false
-    };
+    // Compatible User-Agents from the original Egern widget
 
-    let r = await http(url, opts, 'head');
+    const agents = [
+      'Quantumult%20X/1.5.2',
+      'clash-verge-rev/2.3.1',
+      'mihomo/1.19.3'
+    ];
 
-    let d = okay(r)
-      ? parseSub(header(r, 'subscription-userinfo'))
-      : null;
+    let r = null;
+    let d = null;
 
-    if (!d) {
-      r = await http(url, opts);
+    for (const ua of agents) {
+      r = await http(url, {
+        timeout: 5,
+        headers: {
+          'User-Agent': ua,
+          'Accept': 'application/x-yaml,text/plain,*/*'
+        },
+        'auto-redirect': true
+      });
 
       d = okay(r)
         ? parseSub(header(r, 'subscription-userinfo'))
         : null;
+
+      if (d) break;
     }
 
     if (!d) {
       return {
         ok: false,
+        title: 'Wcloud',
         lines: [
-          'Wcloud · ' +
-          (
-            r.status >= 300 && r.status < 400
-              ? 'Redirect'
-              : okay(r)
-                ? 'No quota data'
-                : r.status
-                  ? 'HTTP ' + r.status
-                  : 'Unavailable'
-          )
+          r && r.status >= 300 && r.status < 400
+            ? 'Subscription redirected'
+            : r && okay(r)
+              ? 'No quota data'
+              : r && r.status
+                ? 'HTTP ' + r.status
+                : 'Subscription unavailable'
         ]
       };
     }
 
     const ratio = Math.max(0, d.used / d.total);
+    const percent = Math.round(ratio * 100);
     const n = Math.min(10, Math.round(ratio * 10));
-    const expiry = dateString(d.expire);
 
+    const expiry = dateString(d.expire);
     const expired =
       d.expire > 0 &&
       d.expire * 1000 < Date.now();
 
+    const remaining = Math.max(0, d.total - d.used);
+
     return {
       ok: !expired && ratio < 1,
+
+      title:
+        'Wcloud · ' + percent + '%' +
+        (expired ? ' · Expired' : ''),
+
       lines: [
-        'Wcloud · ' +
-          Math.round(ratio * 100) + '%' +
-          (expired ? ' · Expired' : ''),
+        '━'.repeat(n) + '─'.repeat(10 - n),
 
-        '━'.repeat(n) +
-          '─'.repeat(10 - n) +
-          '  ' + size(d.used) +
-          ' / ' + size(d.total),
+        size(d.used) + ' / ' + size(d.total),
 
-        'Left ' +
-          size(Math.max(0, d.total - d.used)) +
-          (expiry ? ' · ' + expiry : '')
+        'Left ' + size(remaining) +
+        (expiry ? ' · ' + expiry : '')
       ]
     };
   }
 
   async function network() {
-    const quota = await subOne(parameter.trim());
-
-    const lines = quota.lines.slice();
-    const title = lines.shift() || 'Wcloud';
+    const quota = await subOne(parameter);
 
     finish(
-      title,
-      lines.length ? lines : ['Refresh to retry'],
+      quota.title,
+      quota.lines,
       'chart.bar.xaxis',
       quota.ok ? ACCENT : WARN
     );
   }
 
+  // ========================================
   // Data Center
+  // ========================================
 
   async function ipInfo(policy) {
     let d = json(
@@ -348,18 +364,6 @@
 
     if (!d || !ipOK(d.ip)) return null;
 
-    let asn = d.asn;
-    let org =
-      d.organization ||
-      d.isp ||
-      d.asOrganization ||
-      '';
-
-    try {
-      asn = asn || $utils.ipasn(d.ip);
-      org = org || $utils.ipaso(d.ip);
-    } catch (e) {}
-
     let country = iso(
       d.countryCode ||
       d.country_code ||
@@ -384,8 +388,6 @@
       ip: d.ip,
       country,
       city: clean(d.city || '', 25),
-      asn: asn ? String(asn).replace(/^AS/i, '') : '',
-      org: clean(org, 36),
       score,
       res:
         source === 'IPPure' &&
@@ -423,7 +425,8 @@
     return {
       ok: true,
       lines: [
-        heading + (info.city ? ' · ' + clean(info.city, 15) : ''),
+        heading +
+          (info.city ? ' · ' + clean(info.city, 15) : ''),
         info.ip,
         type + ' · ' + risk
       ]
@@ -472,7 +475,9 @@
     );
   }
 
+  // ========================================
   // Entry Point
+  // ========================================
 
   try {
     if (mode === 'dns') {
