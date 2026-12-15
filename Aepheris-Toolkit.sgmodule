@@ -1,0 +1,16 @@
+#!name=Aepheris Toolkit v2.1.0
+#!desc=Three compact manual-refresh panels: Network, DNS Guardian, Data Center.
+#!category=Aepheris
+#!version=2.1.0
+#!arguments=Wcloud_URL
+#!arguments-desc=Enter your Wcloud subscription URL locally. Do not publish it.
+
+[Panel]
+Aepheris.V21.Network = title="Network",content="Tap to refresh",script-name=Aepheris.V21.Network
+Aepheris.V21.DNS = title="DNS Guardian",content="Tap to refresh",script-name=Aepheris.V21.DNS
+Aepheris.V21.Center = title="Data Center",content="Tap to refresh",script-name=Aepheris.V21.Center
+
+[Script]
+Aepheris.V21.Network = type=generic,script-path=https://raw.githubusercontent.com/Aepheris/Egern-Ethernal-Rules/main/Toolkit/Aepheris-Toolkit.js,argument="network|{{{Wcloud_URL}}}",timeout=42
+Aepheris.V21.DNS = type=generic,script-path=https://raw.githubusercontent.com/Aepheris/Egern-Ethernal-Rules/main/Toolkit/Aepheris-Toolkit.js,argument=dns,timeout=12
+Aepheris.V21.Center = type=generic,script-path=https://raw.githubusercontent.com/Aepheris/Egern-Ethernal-Rules/main/Toolkit/Aepheris-Toolkit.js,argument=center,timeout=55
