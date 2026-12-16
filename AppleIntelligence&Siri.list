@@ -1,7 +1,7 @@
 # Apple Intelligence & Siri AI
 # Updated: 2026-11-21
 # By:Aepheris
-# Total: 15 Rules
+# Total: 12 Rules
 
 # Siri requests and search
 DOMAIN,api-siri-prod.apple.com
@@ -20,6 +20,3 @@ DOMAIN,apple-carry-relay.cloudflare.com
 
 # Region checks and shared relay endpoints
 DOMAIN,gspe1-ssl.ls.apple.com
-DOMAIN,mask-api.icloud.com
-DOMAIN,mask-api.fe.apple-dns.net
-DOMAIN,mask-api.fe2.apple-dns.net
