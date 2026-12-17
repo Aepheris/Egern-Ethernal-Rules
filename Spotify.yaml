@@ -1,16 +1,9 @@
-name: Spotify Premium
-description: 会员配置、首页与播放页去广告、歌词翻译；更新时间：2026-12-17 16:21:00
-author: Reukix【会员去广告】 app2smile【歌词翻译原版】 YuTalk【魔改】
-icon: https://raw.githubusercontent.com/YuTalk/tool/main/icon/QureColor/Spotify.png
-homepage: https://github.com/Reukix/ukix
+name: "Spotify Premium"
+description: "会员配置、首页与播放页去广告、歌词翻译（2026-12-17）"
+author: "Reukix / app2smile / YuTalk"
+icon: "https://raw.githubusercontent.com/YuTalk/tool/main/icon/QureColor/Spotify.png"
 
 rules:
-  - and:
-      match:
-        - domain_suffix: spotify.com
-        - protocol: UDP
-        - dest_port: 443
-      policy: REJECT
   - domain:
       match: aet.spotify.com
       policy: REJECT
@@ -117,16 +110,16 @@ scriptings:
       binary_body: true
       timeout: 30
       arguments:
-        lyricTranslate: 'true'
-        vendor: '谷歌翻译'
-        logLevel: '只弹报错'
-        msKey: ''
-        msRegion: ''
-        appid: ''
-        securityKey: ''
+        lyricTranslate: "true"
+        vendor: "谷歌翻译"
+        logLevel: "只弹报错"
+        msKey: ""
+        msRegion: ""
+        appid: ""
+        securityKey: ""
 
 mitm:
   hostnames:
     - spclient.wg.spotify.com
-    - '*spclient.spotify.com'
-    - '*-spclient.wg.spotify.com'
+    - "*spclient.spotify.com"
+    - "*-spclient.wg.spotify.com"
