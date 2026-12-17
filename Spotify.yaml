@@ -1,86 +1,11 @@
-name: "Spotify Premium"
-description: "会员配置、首页与播放页去广告、歌词翻译（2026-12-17）"
-author: "Reukix / app2smile / YuTalk"
-icon: "https://raw.githubusercontent.com/YuTalk/tool/main/icon/QureColor/Spotify.png"
-
-rules:
-  - domain:
-      match: aet.spotify.com
-      policy: REJECT
-  - domain:
-      match: ads.spotify.com
-      policy: REJECT
-  - domain:
-      match: ads-fa.spotify.com
-      policy: REJECT
-  - domain:
-      match: adeventtracker.spotify.com
-      policy: REJECT
-  - domain:
-      match: adstats.spotify.com
-      policy: REJECT
-  - domain:
-      match: analytics.spotify.com
-      policy: REJECT
-  - domain:
-      match: tracking.spotify.com
-      policy: REJECT
-  - domain:
-      match: log.spotify.com
-      policy: REJECT
-  - domain:
-      match: sponsored-recommendations.spotify.com
-      policy: REJECT
-  - domain:
-      match: redirect.spotify.net
-      policy: REJECT
-
-header_rewrites:
-  - delete:
-      match: '^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:user-customization-service\/v1\/customize|nebula\/v1\/configuration\/attributes|remote-config-resolver\/v3\/configuration)\/?(?:\?[^#]*)?$'
-      name: if-none-match
-      type: request
-
-map_locals:
-  - match: '^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/pendragon'
-    status_code: 200
-    headers:
-      Content-Type: application/json
-    body: '{}'
-  - match: '^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/watch-feed-entrypoints\/v\d+\/discovery-from-seed'
-    status_code: 200
-    headers:
-      Content-Type: application/json
-    body: '{}'
-  - match: '^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/pam-view-service\/'
-    status_code: 200
-    headers:
-      Content-Type: application/json
-    body: '{}'
-  - match: '37i9dQZF1EYkqdzj48dyYq'
-    status_code: 200
-    headers:
-      Content-Type: application/json
-    body: '{}'
-  - match: '^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/gabo-receiver-service'
-    status_code: 200
-    body: ''
-
+name: Spotify Premium
+description: Spotify Premium
+mitm:
+  hostnames:
+    - spclient.wg.spotify.com
+    - "*spclient.spotify.com"
+    - "*-spclient.wg.spotify.com"
 scriptings:
-  - http_response:
-      name: Spotify首页去广告
-      match: '(?i)^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v1\/home\/default\/?(?:\?[^#]*)?$'
-      script_url: https://raw.githubusercontent.com/YuTalk/tool/main/scripts/spotify-home-hide.js?v=20261216203054
-      body_required: true
-      binary_body: true
-      timeout: 10
-  - http_response:
-      name: spotify-search
-      match: '^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/browsita\/v.\/browse'
-      script_url: https://raw.githubusercontent.com/Reukix/ukix/refs/heads/main/js/Spotify-search.js?v=511d67b05081
-      body_required: true
-      binary_body: true
-      timeout: 5
   - http_response:
       name: spotify-proto-bootstrap
       match: '^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)\/?(?:\?[^#]*)?$'
@@ -96,6 +21,20 @@ scriptings:
       binary_body: true
       timeout: 5
   - http_response:
+      name: spotify-search
+      match: '^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/browsita\/v.\/browse'
+      script_url: https://raw.githubusercontent.com/Reukix/ukix/refs/heads/main/js/Spotify-search.js?v=511d67b05081
+      body_required: true
+      binary_body: true
+      timeout: 5
+  - http_response:
+      name: Spotify首页去广告
+      match: '(?i)^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v1\/home\/default\/?(?:\?[^#]*)?$'
+      script_url: https://raw.githubusercontent.com/YuTalk/tool/main/scripts/spotify-home-hide.js?v=20261216203054
+      body_required: true
+      binary_body: true
+      timeout: 10
+  - http_response:
       name: Spotify播放页去广告
       match: '^https:\/\/(?:[A-Za-z0-9-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v1\/scroll\/spotify:track:[A-Za-z0-9]{22}'
       script_url: https://raw.githubusercontent.com/YuTalk/tool/main/scripts/spotify-scroll-ad.js?v=20261216203054
@@ -109,17 +48,3 @@ scriptings:
       body_required: true
       binary_body: true
       timeout: 30
-      arguments:
-        lyricTranslate: "true"
-        vendor: "谷歌翻译"
-        logLevel: "只弹报错"
-        msKey: ""
-        msRegion: ""
-        appid: ""
-        securityKey: ""
-
-mitm:
-  hostnames:
-    - spclient.wg.spotify.com
-    - "*spclient.spotify.com"
-    - "*-spclient.wg.spotify.com"
